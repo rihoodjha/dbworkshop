@@ -11,6 +11,7 @@ BEGIN
         Email,
         Phone,
         LoyaltyTier,
+        PhoneExtension,
         CreatedAt,
         IsActive
     FROM dbo.Customer

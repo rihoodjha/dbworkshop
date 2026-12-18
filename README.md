@@ -1,6 +1,7 @@
 # dbworkshop
 
-SQL Server solution for a small sales database. Customers include a loyalty tier of Standard, Silver, or Gold.
+SQL Server solution for a small sales database. Customers include a loyalty tier of Standard, Silver, or Gold. Customers include an optional phone extension.
+
 
 Both projects target SQL Server 2022 (`Sql160`) and publish to a database named `DbWorkshop`.
 

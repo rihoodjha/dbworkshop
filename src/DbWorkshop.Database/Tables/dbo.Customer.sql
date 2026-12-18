@@ -7,6 +7,7 @@ CREATE TABLE dbo.Customer
     Phone NVARCHAR(30) NULL,
     LoyaltyTier NVARCHAR(20) NOT NULL
         CONSTRAINT DF_Customer_LoyaltyTier DEFAULT (N'Standard'),
+    PhoneExtension NVARCHAR(10) NULL,
     CreatedAt DATETIME2(0) NOT NULL
         CONSTRAINT DF_Customer_CreatedAt DEFAULT (SYSUTCDATETIME()),
     IsActive BIT NOT NULL

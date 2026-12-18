@@ -3,6 +3,7 @@ CREATE PROCEDURE dbo.usp_Customer_Insert
     @LastName NVARCHAR(50),
     @Email NVARCHAR(256),
     @Phone NVARCHAR(30) = NULL,
+    @PhoneExtension NVARCHAR(10) = NULL,
     @LoyaltyTier NVARCHAR(20) = N'Standard',
     @CustomerId INT OUTPUT
 AS
