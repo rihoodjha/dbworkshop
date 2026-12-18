@@ -1,0 +1,87 @@
+name: Seed database
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+env:
+  MSSQL_SA_PASSWORD: Seed_Workshop1@
+
+jobs:
+  seed:
+    name: Publish and load seed data
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: Seed_Workshop1@
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Seed_Workshop1@ -C -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
+          --health-start-period 20s
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build database project
+        run: dotnet build src/DbWorkshop.Database/DbWorkshop.Database.sqlproj --configuration Release -warnaserror /p:TreatTSqlWarningsAsErrors=true /p:RunSqlCodeAnalysis=true
+
+      - name: Install SQL tools
+        run: |
+          dotnet tool install --global microsoft.sqlpackage
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+          curl -sSL -o "$RUNNER_TEMP/sqlcmd.tar.bz2" https://github.com/microsoft/go-sqlcmd/releases/download/v1.11.0/sqlcmd-linux-amd64.tar.bz2
+          mkdir -p "$RUNNER_TEMP/sqlcmd"
+          tar -xjf "$RUNNER_TEMP/sqlcmd.tar.bz2" -C "$RUNNER_TEMP/sqlcmd"
+          sudo install -m 755 "$(find "$RUNNER_TEMP/sqlcmd" -type f -name sqlcmd -print -quit)" /usr/local/bin/sqlcmd
+
+      - name: Publish database
+        run: |
+          sqlpackage /Action:Publish \
+            /SourceFile:src/DbWorkshop.Database/bin/Release/DbWorkshop.Database.dacpac \
+            /TargetServerName:localhost \
+            /TargetDatabaseName:DbWorkshop \
+            /TargetUser:sa \
+            /TargetPassword:"${MSSQL_SA_PASSWORD}" \
+            /TargetTrustServerCertificate:True
+
+      - name: Load seed data
+        run: sqlcmd -S localhost -d DbWorkshop -U sa -P "${MSSQL_SA_PASSWORD}" -C -b -i src/DbWorkshop.Database/Scripts/Seed.sql
+
+      - name: Check seed row counts
+        run: |
+          sqlcmd -S localhost -d DbWorkshop -U sa -P "${MSSQL_SA_PASSWORD}" -C -b -Q "IF (SELECT COUNT(*) FROM dbo.Category) <> 10 OR (SELECT COUNT(*) FROM dbo.Customer) <> 50 OR (SELECT COUNT(*) FROM dbo.Product) <> 50 OR (SELECT COUNT(*) FROM dbo.SalesOrder) <> 50 OR (SELECT COUNT(*) FROM dbo.SalesOrderLine) <> 50 THROW 50000, 'Seed row counts were not loaded.', 1;"
+
+      - name: Export seeded bacpac
+        run: |
+          mkdir -p artifacts
+          sqlpackage /Action:Export \
+            /TargetFile:artifacts/DbWorkshop.bacpac \
+            /SourceServerName:localhost \
+            /SourceDatabaseName:DbWorkshop \
+            /SourceUser:sa \
+            /SourcePassword:"${MSSQL_SA_PASSWORD}" \
+            /SourceTrustServerCertificate:True
+
+      - name: Upload seeded bacpac
+        uses: actions/upload-artifact@v4
+        with:
+          name: DbWorkshop-seeded
+          path: artifacts/DbWorkshop.bacpac
+          if-no-files-found: error
