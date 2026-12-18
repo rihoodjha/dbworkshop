@@ -10,6 +10,7 @@ BEGIN
         LastName,
         Email,
         Phone,
+        LoyaltyTier,
         CreatedAt,
         IsActive
     FROM dbo.Customer

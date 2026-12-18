@@ -1,6 +1,6 @@
 # dbworkshop
 
-SQL Server solution for a small sales database. `DbWorkshop.Database` defines the tables and CRUD stored procedures. `DbWorkshop.Reporting` is a same-database project that adds the `rpt` schema, summary views, and read-only report procedures.
+SQL Server solution for a small sales database. Customers include a loyalty tier of Standard, Silver, or Gold.
 
 Both projects target SQL Server 2022 (`Sql160`) and publish to a database named `DbWorkshop`.
 
