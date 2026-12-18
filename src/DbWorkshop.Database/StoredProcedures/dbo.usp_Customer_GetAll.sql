@@ -9,6 +9,7 @@ BEGIN
         LastName,
         Email,
         Phone,
+        PhoneExtension,
         CreatedAt,
         IsActive
     FROM dbo.Customer

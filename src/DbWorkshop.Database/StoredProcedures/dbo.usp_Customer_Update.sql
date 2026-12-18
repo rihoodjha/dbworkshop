@@ -4,6 +4,7 @@ CREATE PROCEDURE dbo.usp_Customer_Update
     @LastName NVARCHAR(50),
     @Email NVARCHAR(256),
     @Phone NVARCHAR(30) = NULL,
+    @PhoneExtension NVARCHAR(10) = NULL,
     @IsActive BIT
 AS
 BEGIN
@@ -16,6 +17,7 @@ BEGIN
         LastName = @LastName,
         Email = @Email,
         Phone = @Phone,
+        PhoneExtension = @PhoneExtension,
         IsActive = @IsActive
     WHERE CustomerId = @CustomerId;
 

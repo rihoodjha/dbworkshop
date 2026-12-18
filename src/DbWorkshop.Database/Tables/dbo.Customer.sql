@@ -5,6 +5,7 @@ CREATE TABLE dbo.Customer
     LastName NVARCHAR(50) NOT NULL,
     Email NVARCHAR(256) NOT NULL,
     Phone NVARCHAR(30) NULL,
+    PhoneExtension NVARCHAR(10) NULL,
     CreatedAt DATETIME2(0) NOT NULL
         CONSTRAINT DF_Customer_CreatedAt DEFAULT (SYSUTCDATETIME()),
     IsActive BIT NOT NULL
