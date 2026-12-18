@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build">
+  <Sdk Name="Microsoft.Build.Sql" Version="2.4.0" />
+  <PropertyGroup>
+    <Name>DbWorkshop</Name>
+    <DSP>Microsoft.Data.Tools.Schema.Sql.Sql160DatabaseSchemaProvider</DSP>
+    <ModelCollation>1033, CI</ModelCollation>
+    <ProjectGuid>ABB1E90F-A144-43A5-B7F6-E1D317419742</ProjectGuid>
+  </PropertyGroup>
+</Project>

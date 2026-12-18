@@ -1,0 +1,23 @@
+# Visual Studio
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+
+# Local SQL Server databases and backups
+*.mdf
+*.ndf
+*.ldf
+*.bak
+*.trn
+*.dif
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Local secrets
+.env
+.env.*
+!.env.example

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build">
+  <Sdk Name="Microsoft.Build.Sql" Version="2.4.0" />
+  <PropertyGroup>
+    <Name>DbWorkshop</Name>
+    <DSP>Microsoft.Data.Tools.Schema.Sql.Sql160DatabaseSchemaProvider</DSP>
+    <ModelCollation>1033, CI</ModelCollation>
+    <ProjectGuid>84FC489D-F2E5-402E-A715-4E28486AAB8A</ProjectGuid>
+    <IncludeCompositeObjects>True</IncludeCompositeObjects>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DbWorkshop.Database\DbWorkshop.Database.sqlproj">
+      <Name>DbWorkshop.Database</Name>
+      <Project>{ABB1E90F-A144-43A5-B7F6-E1D317419742}</Project>
+      <Private>True</Private>
+      <SuppressMissingDependenciesErrors>False</SuppressMissingDependenciesErrors>
+    </ProjectReference>
+  </ItemGroup>
+</Project>
