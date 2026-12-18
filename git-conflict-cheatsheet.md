@@ -1,15 +1,16 @@
 # Git conflict cheat sheet
 
-Use this to put two branches into a merge conflict during the workshop. Both branches start from the same `main` and change the same lines in the customer table, the customer procedures, and `README.md`. Git cannot combine those edits.
+Use this to put two branches into a merge conflict on your machine. Create `dev` from `main`, then create both feature branches from that same `dev`. Merge them into `dev` locally. Git cannot combine the edits.
 
-Repository: https://github.com/rihoodjha/dbworkshop
+Pull requests are the next workshop. This exercise stays on the local repo.
 
 | Branch | Change |
 | --- | --- |
+| `dev` | Integration branch created from `main`. Both features merge here. |
 | `feature/customer-loyalty` | Adds `LoyaltyTier` to `Customer` |
 | `feature/customer-phone` | Adds `PhoneExtension` to `Customer` |
 
-Leave `main` unchanged until the GitHub pull request demo. Merge one pull request, then open the second. The second pull request is the conflict.
+`main` stays unchanged.
 
 ## Before you start
 
@@ -23,9 +24,18 @@ git status
 
 `git status` should say the working tree is clean. Commit or stash anything else before creating the branches.
 
-## Branch 1: `feature/customer-loyalty`
+Create `dev` from `main`:
 
 ```bash
+git checkout -b dev
+```
+
+## Branch 1: `feature/customer-loyalty`
+
+Create this branch from `dev`.
+
+```bash
+git checkout dev
 git checkout -b feature/customer-loyalty
 ```
 
@@ -90,20 +100,20 @@ Replace the tables bullet with:
 - `src/DbWorkshop.Database/Tables` — Customer (includes LoyaltyTier), Category, Product, SalesOrder, SalesOrderLine
 ```
 
-Commit and return to `main`:
+Commit and return to `dev`:
 
 ```bash
 git add README.md src/DbWorkshop.Database/Tables/dbo.Customer.sql src/DbWorkshop.Database/StoredProcedures/dbo.usp_Customer_Insert.sql src/DbWorkshop.Database/StoredProcedures/dbo.usp_Customer_Update.sql src/DbWorkshop.Database/StoredProcedures/dbo.usp_Customer_Get.sql src/DbWorkshop.Database/StoredProcedures/dbo.usp_Customer_GetAll.sql
 git commit -m "Add customer loyalty tier"
-git checkout main
+git checkout dev
 ```
 
 ## Branch 2: `feature/customer-phone`
 
-Create this branch from `main`, not from the loyalty branch.
+Create this branch from `dev`, not from the loyalty branch.
 
 ```bash
-git checkout main
+git checkout dev
 git checkout -b feature/customer-phone
 ```
 
@@ -168,40 +178,22 @@ git add README.md src/DbWorkshop.Database/Tables/dbo.Customer.sql src/DbWorkshop
 git commit -m "Add customer phone extension"
 ```
 
-## Put the branches in conflict
+## Merge into `dev`
 
-Push both branches:
-
-```bash
-git push -u origin feature/customer-loyalty
-git push -u origin feature/customer-phone
-```
-
-Open and merge the loyalty pull request into `main`:
-
-https://github.com/rihoodjha/dbworkshop/compare/main...feature/customer-loyalty?expand=1
-
-That pull request merges cleanly. Merge it on GitHub, then update local `main`:
+Merge loyalty first. That merge is clean because `dev` does not have the phone edits yet.
 
 ```bash
-git checkout main
-git pull origin main
+git checkout dev
+git merge feature/customer-loyalty
 ```
 
-Open the phone pull request into `main`:
-
-https://github.com/rihoodjha/dbworkshop/compare/main...feature/customer-phone?expand=1
-
-GitHub reports that the branch has conflicts that must be resolved. Leave this pull request open for the exercise.
-
-To show the same conflict locally:
+Merge the phone branch into `dev`. Git stops with a conflict.
 
 ```bash
-git checkout feature/customer-phone
-git merge main
+git merge feature/customer-phone
 ```
 
-Git stops with unmerged paths. `git status` lists:
+`git status` lists these unmerged paths:
 
 - `README.md`
 - `src/DbWorkshop.Database/Tables/dbo.Customer.sql`
@@ -210,32 +202,25 @@ Git stops with unmerged paths. `git status` lists:
 - `src/DbWorkshop.Database/StoredProcedures/dbo.usp_Customer_Get.sql`
 - `src/DbWorkshop.Database/StoredProcedures/dbo.usp_Customer_GetAll.sql`
 
-The customer table conflict looks like this. `HEAD` is the phone branch.
+The customer table conflict looks like this. `HEAD` is `dev`, which already contains the loyalty column.
 
 ```text
 <<<<<<< HEAD
-    PhoneExtension NVARCHAR(10) NULL,
-=======
     LoyaltyTier NVARCHAR(20) NOT NULL
         CONSTRAINT DF_Customer_LoyaltyTier DEFAULT (N'Standard'),
->>>>>>> main
+=======
+    PhoneExtension NVARCHAR(10) NULL,
+>>>>>>> feature/customer-phone
 ```
+
+Leave the merge in this state while the students inspect the conflict markers. `main` is still the original branch.
 
 ## If the merge does not conflict
 
-The second branch was not created from the original `main`, or the two branches edited different lines. Delete the branches and repeat from a clean `main`:
+The phone branch was not created from the original `dev`, or the two branches edited different lines. Abort the merge if one is in progress, then delete the local branches and start again from `main`:
 
 ```bash
 git merge --abort
 git checkout main
-git branch -D feature/customer-loyalty feature/customer-phone
+git branch -D dev feature/customer-loyalty feature/customer-phone
 ```
-
-Delete the remote branches too if they were already pushed:
-
-```bash
-git push origin --delete feature/customer-loyalty
-git push origin --delete feature/customer-phone
-```
-
-Do that only before either pull request has been merged. After the loyalty pull request is merged, reset `main` on GitHub before running the demo again.
